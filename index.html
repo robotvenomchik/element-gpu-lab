@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1017">
+  <meta name="description" content="ELEMENT — GPU-пісочниця термодинаміки, хімії та електрики на WebGL2. Власні матеріали, файли сцен і WebM-запис.">
+  <meta property="og:title" content="ELEMENT — GPU Material Lab">
+  <meta property="og:description" content="23 матеріали, термодинаміка, хімія, електрика, вітер і власні GPU-матеріали у браузері.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://robotvenomchik.github.io/element-gpu-lab/">
+  <meta property="og:image" content="https://robotvenomchik.github.io/element-gpu-lab/preview.png">
+  <link rel="canonical" href="https://robotvenomchik.github.io/element-gpu-lab/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d1718'/><path d='M25 20h50v15H40v15h30v15H40v15h35' fill='none' stroke='%2382edca' stroke-width='9'/></svg>">
+  <title>ELEMENT — GPU лабораторія матеріалів</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-step" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7ZM18 5v14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 7M4 4v6h6"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4v13H4Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20c3 0 5-1 5-4l9-11-4-4L5 11c-2 3-1 6-1 9Z"/></symbol>
+    <symbol id="i-line" viewBox="0 0 24 24"><path d="m5 19 14-14M4 16l4 4M16 4l4 4"/></symbol>
+    <symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m4 15 9-10 7 6-8 9H7ZM9 20h11M8 9l7 6"/></symbol>
+    <symbol id="i-picker" viewBox="0 0 24 24"><path d="m14 6 4 4M12 8l4-4 4 4-4 4M12 8 4 16v4h4l8-8"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-6 10c-.3.6.1 2 1 2h14c.9 0 1.3-1.4 1-2L14 9V3M8 15h8"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 3c1 5-4 5-4 9 0 1 .5 2 1 3-3-1-4-4-3-7-3 4-2 11 3 13 5 2 10-1 10-6 0-4-3-8-5-9 0 3-1 4-2 5 1-4-1-6-2-8Z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4ZM4 10h16M4 15h16M10 4v16M15 4v16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 5-5 5 5 5M5 10h8a6 6 0 0 1 6 6v2"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 5 5 5-5 5M19 10h-8a6 6 0 0 0-6 6v2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H4V3ZM8 3v6h8V3M8 21v-7h8v7"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7V4h6l2 3h10v13H3ZM3 7h18"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></symbol>
+    <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4 7l16 10M4 17 20 7M9 4l3 3 3-3M9 20l3-3 3 3"/></symbol>
+    <symbol id="i-blast" viewBox="0 0 24 24"><path d="m12 2 2 6 6-2-4 5 6 3-7 1 1 7-4-5-4 5 1-7-7-1 6-3-4-5 6 2Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11c4 0 4-5 1-5-2 0-3 1-3 2M3 12h16c3 0 3 5 0 5-2 0-2-1-2-2M3 16h7"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="./" aria-label="ELEMENT — на головну">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="brand-copy"><strong>ELEMENT</strong><small>GPU MATERIAL LAB · 02</small></span>
+      </a>
+      <span class="header-divider"></span>
+      <div class="experiment-title">
+        <span class="eyebrow">ЕКСПЕРИМЕНТ 001</span>
+        <span id="scene-title">Долина елементів</span>
+      </div>
+      <div class="header-actions">
+        <span class="gpu-badge" id="gpu-badge"><i></i><span>WebGL2 · GPU</span></span>
+        <a class="button button-quiet header-home" href="https://lypenkokyrylo.xyz/" title="До портфоліо Кирила"><svg><use href="#i-home"/></svg><span>Портфоліо</span></a>
+        <button class="button button-quiet" id="help-button" title="Довідка та клавіші"><svg><use href="#i-help"/></svg><span>Довідка</span></button>
+        <button class="button button-quiet" id="record-button" title="Записати WebM-відео поля"><svg><use href="#i-record"/></svg><span>Запис</span></button>
+        <button class="button button-quiet" id="capture-button"><svg><use href="#i-camera"/></svg><span>Знімок</span></button>
+        <button class="button button-quiet" id="focus-button" title="Фокус-режим (X)"><svg><use href="#i-focus"/></svg><span>Фокус</span></button>
+        <button class="button button-primary" id="new-material-button"><svg><use href="#i-plus"/></svg><span>Новий матеріал</span></button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel materials-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">БІБЛІОТЕКА</span><h2>Матеріали</h2></div>
+          <span class="count-badge" id="material-count">18</span>
+        </div>
+        <label class="search-box">
+          <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input id="material-search" type="search" placeholder="Знайти матеріал…" autocomplete="off" aria-label="Пошук матеріалів">
+          <kbd>/</kbd>
+        </label>
+        <div class="material-scroll" id="material-list"></div>
+        <div class="selected-material" id="selected-material-card">
+          <span class="selected-swatch" id="selected-swatch">Пі</span>
+          <div><strong id="selected-name">Пісок</strong><p id="selected-description">Сипуча основа.</p></div>
+        </div>
+      </aside>
+
+      <section class="stage-column" aria-label="Поле симуляції">
+        <div class="stage-card">
+          <div class="stage-topbar">
+            <div class="field-label"><i></i><span>ПОЛЕ СИМУЛЯЦІЇ</span><b id="resolution-label">384 × 216</b></div>
+            <div class="stage-actions" role="toolbar" aria-label="Історія та файли сцени">
+              <button class="icon-button" id="undo-button" title="Скасувати (Ctrl+Z)" disabled><svg><use href="#i-undo"/></svg></button>
+              <button class="icon-button" id="redo-button" title="Повторити (Ctrl+Y)" disabled><svg><use href="#i-redo"/></svg></button>
+              <span></span>
+              <button class="icon-button" id="export-button" title="Експортувати сцену .element"><svg><use href="#i-save"/></svg></button>
+              <button class="icon-button" id="import-button" title="Імпортувати сцену .element"><svg><use href="#i-open"/></svg></button>
+              <input id="scene-file-input" type="file" accept=".element,application/octet-stream" hidden>
+            </div>
+            <div class="view-switch" role="group" aria-label="Режим візуалізації">
+              <button class="active" data-view="0" aria-pressed="true">Матеріали</button>
+              <button data-view="1" aria-pressed="false">Тепло</button>
+              <button data-view="2" aria-pressed="false">Тиск</button>
+              <button data-view="3" aria-pressed="false">Заряд</button>
+            </div>
+          </div>
+
+          <div class="viewport" id="viewport">
+            <canvas id="sand-canvas" aria-label="Інтерактивна GPU-симуляція матеріалів"></canvas>
+            <canvas id="overlay-canvas"></canvas>
+            <div class="tool-rail" role="toolbar" aria-label="Інструменти">
+              <button class="tool active" data-tool="brush" title="Пензель (B)" aria-label="Пензель" aria-pressed="true"><svg><use href="#i-brush"/></svg></button>
+              <button class="tool" data-tool="line" title="Лінія (L)" aria-label="Лінія" aria-pressed="false"><svg><use href="#i-line"/></svg></button>
+              <button class="tool" data-tool="rect" title="Прямокутник (R)" aria-label="Прямокутник" aria-pressed="false"><svg><use href="#i-rect"/></svg></button>
+              <span></span>
+              <button class="tool" data-tool="eraser" title="Гумка (E)" aria-label="Гумка" aria-pressed="false"><svg><use href="#i-eraser"/></svg></button>
+              <button class="tool" data-tool="picker" title="Пипетка (I)" aria-label="Пипетка" aria-pressed="false"><svg><use href="#i-picker"/></svg></button>
+              <span></span>
+              <button class="tool heat-tool" data-tool="heat" title="Нагріти без заміни матеріалу (T)" aria-label="Тепловий пензель" aria-pressed="false"><svg><use href="#i-fire"/></svg></button>
+              <button class="tool cool-tool" data-tool="cool" title="Охолодити без заміни матеріалу (C)" aria-label="Холодний пензель" aria-pressed="false"><svg><use href="#i-snow"/></svg></button>
+              <button class="tool blast-tool" data-tool="blast" title="Створити імпульс тиску (G)" aria-label="Імпульс тиску" aria-pressed="false"><svg><use href="#i-blast"/></svg></button>
+            </div>
+            <div class="viewport-meta"><span class="live-dot"></span><span id="run-state">СИМУЛЯЦІЯ АКТИВНА</span></div>
+            <div class="canvas-hint" id="canvas-hint"><strong>Залиште свій слід</strong><span>Малюйте лівою кнопкою · права стирає</span></div>
+            <div class="coordinates" id="coordinates">X 000 · Y 000</div>
+            <div class="view-legend" id="view-legend" hidden><span id="legend-title">ТЕМПЕРАТУРА</span><i id="legend-gradient"></i><div><b id="legend-min">−100 °C</b><b id="legend-max">1200 °C</b></div></div>
+            <div class="toast" id="toast" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="playback-bar">
+            <div class="playback-buttons">
+              <button class="play-button" id="play-button" title="Пауза / продовжити (Пробіл)"><svg><use href="#i-pause"/></svg></button>
+              <button class="icon-button" id="step-button" title="Один крок (F)"><svg><use href="#i-step"/></svg></button>
+              <button class="icon-button" id="clear-button" title="Очистити поле"><svg><use href="#i-reset"/></svg></button>
+            </div>
+            <div class="brush-control">
+              <span>РОЗМІР</span>
+              <button id="brush-smaller" title="Менший пензель ([">−</button>
+              <div class="brush-size-track"><i id="brush-size-fill"></i></div>
+              <button id="brush-larger" title="Більший пензель (])">+</button>
+              <output id="brush-size">6 px</output>
+            </div>
+            <label class="speed-control">ШВИДКІСТЬ
+              <select id="speed-select" aria-label="Швидкість симуляції">
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="stats-strip">
+          <div><span>КАДРИ</span><strong id="fps-value">60 <small>FPS</small></strong><canvas id="fps-graph" width="180" height="34"></canvas></div>
+          <div><span>КЛІТИНКИ</span><strong id="cell-count">82 944</strong><small>активне поле</small></div>
+          <div><span>GPU-ПРОХОДИ</span><strong>3 <small>/ крок</small></strong><small>plan · move · react</small></div>
+          <div><span>КРОК</span><strong id="frame-value">0</strong><small id="steps-value">1 крок / кадр</small></div>
+        </div>
+      </section>
+
+      <aside class="right-column">
+        <section class="panel inspector-panel">
+          <div class="section-title"><span class="eyebrow">ЖИВІ ДАНІ</span><span class="sample-dot"></span></div>
+          <h2>Проба клітинки</h2>
+          <div class="probe-identity">
+            <span id="probe-swatch">∅</span>
+            <div><strong id="probe-name">Пустота</strong><small id="probe-position">Наведіть курсор на поле</small></div>
+            <span class="probe-id" id="probe-id">ID 00</span>
+          </div>
+          <div class="probe-grid">
+            <div><span>ТЕМПЕРАТУРА</span><strong id="probe-temp">20.0 <small>°C</small></strong></div>
+            <div><span>ТИСК</span><strong id="probe-pressure">1013 <small>гПа</small></strong></div>
+            <div><span id="probe-aux-label">ЗАРЯД / РЕСУРС</span><strong id="probe-aux">0 <small>/ 255</small></strong></div>
+          </div>
+        </section>
+
+        <section class="panel controls-panel">
+          <div class="section-title"><span class="eyebrow">ПАРАМЕТРИ</span><svg class="section-icon"><use href="#i-flask"/></svg></div>
+          <h2>Середовище</h2>
+          <label class="slider-field">
+            <span>Гравітація <output id="gravity-output">1.00×</output></span>
+            <input id="gravity-input" type="range" min="0" max="1.5" step="0.05" value="1">
+          </label>
+          <label class="slider-field wind-field">
+            <span><svg><use href="#i-wind"/></svg> Повітряний потік <output id="wind-output">Штиль</output></span>
+            <input id="wind-input" type="range" min="-1" max="1" step="0.05" value="0">
+            <span class="range-labels"><small>← захід</small><small>схід →</small></span>
+          </label>
+          <label class="slider-field">
+            <span>Теплообмін <output id="heat-output">1.00×</output></span>
+            <input id="heat-input" type="range" min="0" max="2" step="0.1" value="1">
+          </label>
+          <label class="slider-field">
+            <span>Температура повітря <output id="ambient-output">20 °C</output></span>
+            <input id="ambient-input" type="range" min="-50" max="150" step="5" value="20">
+          </label>
+          <div class="toggle-row"><span><strong>Хімічні реакції</strong><small>Фази, горіння, корозія</small></span><label class="switch"><input id="reactions-input" type="checkbox" checked><i></i></label></div>
+          <div class="toggle-row"><span><strong>Сітка клітинок</strong><small>Візуальна розмітка</small></span><label class="switch"><input id="grid-input" type="checkbox"><i></i></label></div>
+        </section>
+
+        <section class="panel scene-panel">
+          <div class="section-title"><span class="eyebrow">СЦЕНАРІЇ</span><svg class="section-icon"><use href="#i-fire"/></svg></div>
+          <label class="select-field"><span>Готова сцена</span><select id="preset-select"></select></label>
+          <button class="button button-secondary full-width" id="load-preset-button">Завантажити сцену</button>
+          <label class="select-field compact"><span>Роздільність поля</span><select id="resolution-select">
+            <option value="256x144">256 × 144 · 36 тис.</option>
+            <option value="384x216" selected>384 × 216 · 83 тис.</option>
+            <option value="512x288">512 × 288 · 147 тис.</option>
+            <option value="640x360">640 × 360 · 230 тис.</option>
+          </select></label>
+          <p class="reset-note">Зміна роздільності очищує поточне поле.</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <span><i class="status-light"></i><span id="footer-status">Усі обчислення виконуються на GPU</span></span>
+      <div><span><kbd>ЛКМ</kbd> малювати</span><span><kbd>ПКМ</kbd> стерти</span><span><kbd>Пробіл</kbd> пауза</span><span><kbd>[ ]</kbd> розмір</span><span><kbd>Alt</kbd> пипетка</span></div>
+      <span class="version">ELEMENT / v2.0</span>
+    </footer>
+  </div>
+
+  <dialog class="modal editor-modal" id="material-editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <div class="modal-header">
+        <div><span class="eyebrow">МАТЕРІАЛЬНА ЛАБОРАТОРІЯ</span><h2 id="editor-title">Новий матеріал</h2></div>
+        <button type="button" class="icon-button" data-close="material-editor" aria-label="Закрити"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="editor-layout">
+        <div class="editor-preview-column">
+          <div class="editor-preview" id="editor-preview"><div class="preview-orbit"></div><span id="editor-preview-symbol">C1</span><small id="editor-preview-kind">ПОРОШОК</small></div>
+          <p>Параметри одразу передаються в GPU-шейдери. Матеріал з’явиться в бібліотеці після збереження.</p>
+          <span class="slot-label" id="editor-slot">СЛОТ GPU · ID 25</span>
+        </div>
+        <div class="editor-fields">
+          <input type="hidden" id="editor-id">
+          <div class="form-row two-columns">
+            <label class="text-field"><span>Назва</span><input id="editor-name" maxlength="22" required placeholder="Напр. Ртуть"></label>
+            <label class="text-field symbol-field"><span>Символ</span><input id="editor-symbol" maxlength="3" required placeholder="Hg"></label>
+          </div>
+          <label class="text-field"><span>Колір</span><span class="color-input-wrap"><input id="editor-color" type="color" value="#70d6ff"><input id="editor-hex" value="#70d6ff" maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-label="HEX-колір"></span></label>
+          <fieldset class="kind-picker"><legend>Фізична модель</legend>
+            <label><input type="radio" name="editor-kind" value="powder" checked><span>Порошок<small>Падає й сиплеться</small></span></label>
+            <label><input type="radio" name="editor-kind" value="liquid"><span>Рідина<small>Тече й вирівнюється</small></span></label>
+            <label><input type="radio" name="editor-kind" value="gas"><span>Газ<small>Дифундує вгору</small></span></label>
+            <label><input type="radio" name="editor-kind" value="solid"><span>Тверде<small>Нерухома структура</small></span></label>
+          </fieldset>
+          <label class="slider-field"><span>Початкова температура <output id="editor-temp-output">20 °C</output></span><input id="editor-temp" type="range" min="-100" max="1200" step="10" value="20"></label>
+          <label class="slider-field"><span>Густина <output id="editor-density-output">4.00</output></span><input id="editor-density" type="range" min="0.05" max="10" step="0.05" value="4"></label>
+          <label class="slider-field"><span>Горючість <output id="editor-flammability-output">0%</output></span><input id="editor-flammability" type="range" min="0" max="1" step="0.01" value="0"></label>
+          <label class="slider-field"><span>Електропровідність <output id="editor-conductivity-output">0%</output></span><input id="editor-conductivity" type="range" min="0" max="1" step="0.01" value="0"></label>
+          <label class="slider-field"><span>Час життя <output id="editor-life-output">Не обмежено</output></span><input id="editor-life" type="range" min="0" max="255" step="1" value="0"></label>
+          <p class="channel-note">Для електричного провідника залиште час життя 0: заряд і TTL ділять один B-канал. Гази без TTL виходять через верхню межу.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="button button-danger" id="delete-material-button"><svg><use href="#i-trash"/></svg>Видалити</button>
+        <span class="modal-spacer"></span>
+        <button type="button" class="button button-quiet" data-close="material-editor">Скасувати</button>
+        <button type="submit" class="button button-primary"><svg><use href="#i-check"/></svg>Зберегти матеріал</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal help-modal" id="help-dialog" aria-labelledby="help-title">
+    <div class="modal-header"><div><span class="eyebrow">ПОСІБНИК ДОСЛІДНИКА</span><h2 id="help-title">Як влаштована лабораторія</h2></div><button class="icon-button" data-close="help-dialog" aria-label="Закрити"><svg><use href="#i-close"/></svg></button></div>
+    <div class="help-content">
+      <p class="help-lead">Кожен кадр — це три проходи GPU над текстурою стану. CPU лише надсилає параметри та координати пензля; десятки тисяч клітинок оновлюються паралельно.</p>
+      <div class="pipeline"><div><b>01</b><strong>PLAN</strong><span>Клітинка обирає сусідню ціль</span></div><i>→</i><div><b>02</b><strong>MOVE</strong><span>Ціль обирає одного переможця</span></div><i>→</i><div><b>03</b><strong>REACT</strong><span>Тепло, тиск і хімія</span></div></div>
+      <div class="help-columns"><section><h3>Канали RGBA — це дані</h3><ul><li><b>R</b> — ідентифікатор матеріалу (0–255)</li><li><b>G</b> — температура від −100 до 1200 °C</li><li><b>B</b> — заряд, концентрація або час життя</li><li><b>A</b> — наближений локальний тиск</li></ul><p>Дві текстури стану чергуються: читання завжди йде з однієї, запис — в іншу. Це запобігає зворотному зв’язку кадрового буфера.</p></section><section><h3>Експериментуйте</h3><ul><li>Лава + вода → камінь + пара</li><li>Вода ↔ лід / пара залежно від температури</li><li>Іскра поширюється металом і водою</li><li>Кислота витрачається, розчиняючи сусідів</li><li>Порох і водень створюють вибухи та тиск</li><li>Терміт виробляє лаву; неон світиться від заряду</li><li>Теплові пензлі змінюють стан без заміни матеріалу</li></ul></section></div>
+      <h3>Клавіші</h3>
+      <div class="shortcut-grid"><span><kbd>B</kbd> Пензель</span><span><kbd>L</kbd> Лінія</span><span><kbd>R</kbd> Прямокутник</span><span><kbd>E</kbd> Гумка</span><span><kbd>I</kbd> Пипетка</span><span><kbd>F</kbd> Один крок</span><span><kbd>T / C</kbd> Нагрів / холод</span><span><kbd>G</kbd> Імпульс тиску</span><span><kbd>Ctrl+Z</kbd> Скасувати</span><span><kbd>Ctrl+Y</kbd> Повторити</span><span><kbd>X</kbd> Фокус-режим</span><span><kbd>Пробіл</kbd> Пауза</span></div>
+      <p class="physics-note">Це наближений клітинний автомат для візуальних експериментів, а не інженерний розв’язувач Navier–Stokes або хімічної кінетики.</p>
+    </div>
+    <div class="modal-footer"><span class="modal-spacer"></span><button class="button button-primary" data-close="help-dialog">До експериментів</button></div>
+  </dialog>
+
+  <div class="fatal-error" id="fatal-error" hidden><div><svg><use href="#i-flask"/></svg><h1>Лабораторію не запущено</h1><p id="fatal-message"></p><button class="button button-primary" onclick="location.reload()">Спробувати знову</button></div></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
