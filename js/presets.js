@@ -3,6 +3,7 @@ import { MAT, materialById, auxForMaterial } from './materials.js';
 export const PRESETS = [
   { id: 'playground', name: 'Долина елементів', description: 'Вода, лава, рослини й електричний міст' },
   { id: 'reactions', name: 'Реактивний полігон', description: 'Терміт, ртуть, водень, неон і сніг' },
+  { id: 'alchemy', name: 'Велика алхімія', description: '55 матеріалів, кріогенні ванни й нові реакції' },
   { id: 'volcano', name: 'Вулкан', description: 'Гаряча камера, схили та водяне озеро' },
   { id: 'circuit', name: 'Електромережа', description: 'Провідники, запобіжники й водяний контур' },
   { id: 'pressure', name: 'Парова камера', description: 'Нагрівання води в закритій посудині' },
@@ -80,6 +81,42 @@ export function loadPreset(engine, id, customs = []) {
     line(0.58, 0.72, 0.54, 0.72, MAT.METAL, 1);
     rect(0.52, 0.71, 0.54, 0.73, MAT.SPARK);
     line(0.15, 0.85, 0.84, 0.85, MAT.WALL, 1);
+  } else if (id === 'alchemy') {
+    rect(0.02, 0.03, 0.98, 0.08, MAT.CONCRETE);
+    // Construction and ceramics workshop.
+    line(0.05, 0.08, 0.20, 0.30, MAT.CEMENT, 5);
+    rect(0.04, 0.08, 0.23, 0.13, MAT.WATER);
+    line(0.28, 0.08, 0.32, 0.29, MAT.BRICK, 2);
+    line(0.48, 0.08, 0.44, 0.29, MAT.BRICK, 2);
+    line(0.32, 0.12, 0.38, 0.29, MAT.CLAY, 5);
+    line(0.44, 0.12, 0.38, 0.29, MAT.CLAY, 5);
+    rect(0.35, 0.06, 0.41, 0.10, MAT.FIRE);
+    // Cryogenic baths above an insulating aerogel floor.
+    line(0.55, 0.08, 0.78, 0.08, MAT.AEROGEL, 3);
+    rect(0.56, 0.12, 0.65, 0.20, MAT.LIQ_NITROGEN);
+    rect(0.68, 0.12, 0.77, 0.20, MAT.LIQ_OXYGEN);
+    rect(0.58, 0.23, 0.63, 0.27, MAT.ICE);
+    // Fuel, oxidizer and a spark chamber.
+    rect(0.82, 0.08, 0.96, 0.16, MAT.GASOLINE);
+    line(0.80, 0.08, 0.80, 0.35, MAT.COPPER, 1);
+    line(0.80, 0.35, 0.96, 0.35, MAT.COPPER, 1);
+    rect(0.94, 0.33, 0.97, 0.37, MAT.SPARK);
+    rect(0.06, 0.48, 0.35, 0.72, MAT.GLASS, false);
+    rect(0.09, 0.52, 0.20, 0.65, MAT.METHANE);
+    rect(0.23, 0.52, 0.32, 0.65, MAT.OXYGEN);
+    rect(0.06, 0.46, 0.09, 0.50, MAT.SPARK);
+    // Heavy gas, acid neutralization and a fertilizer bed.
+    rect(0.42, 0.47, 0.54, 0.60, MAT.CO2);
+    rect(0.58, 0.45, 0.64, 0.55, MAT.CHLORINE);
+    rect(0.67, 0.47, 0.73, 0.56, MAT.AMMONIA);
+    rect(0.76, 0.45, 0.83, 0.51, MAT.ACID);
+    rect(0.85, 0.45, 0.91, 0.51, MAT.CAUSTIC);
+    line(0.10, 0.80, 0.40, 0.80, MAT.PLANT, 2);
+    line(0.08, 0.77, 0.42, 0.77, MAT.FERTILIZER, 2);
+    rect(0.48, 0.76, 0.59, 0.82, MAT.HONEY);
+    rect(0.64, 0.76, 0.74, 0.82, MAT.GLUE);
+    line(0.80, 0.77, 0.95, 0.77, MAT.GOLD, 2);
+    rect(0.82, 0.84, 0.92, 0.90, MAT.OZONE);
   } else if (id === 'volcano') {
     rect(0.01, 0.03, 0.99, 0.09, MAT.STONE);
     line(0.12, 0.09, 0.41, 0.66, MAT.STONE, 7);

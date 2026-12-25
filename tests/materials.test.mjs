@@ -18,11 +18,22 @@ function memoryStorage(initial = {}) {
 test('built-in material IDs are unique and GPU-compatible bytes', () => {
   assert.equal(new Set(MATERIALS.map((entry) => entry.id)).size, MATERIALS.length);
   for (const entry of MATERIALS) {
-    assert.ok(entry.id > 0 && entry.id < CUSTOM_BASE);
+    assert.ok(entry.id > 0 && entry.id <= 63);
+    assert.ok(entry.id < CUSTOM_BASE || entry.id >= CUSTOM_BASE + CUSTOM_COUNT);
     assert.ok(/^#[0-9a-f]{6}$/.test(entry.color));
     assert.ok(Object.hasOwn(KIND, entry.kind.toUpperCase()) || entry.kind === 'energy');
     assert.ok(temperatureToByte(entry.temp) >= 0 && temperatureToByte(entry.temp) <= 255);
   }
+});
+
+test('extended catalog has 55 builtins without occupying custom scene IDs', () => {
+  assert.equal(MATERIALS.length, 55);
+  assert.equal(MAT.OZONE, 63);
+  assert.equal(MAT.COAL, 32);
+  for (const id of [MAT.COAL, MAT.CEMENT, MAT.LIQ_NITROGEN, MAT.COPPER, MAT.METHANE, MAT.CO2]) {
+    assert.ok(materialById(id, []), `Missing extended material ${id}`);
+  }
+  assert.deepEqual(new Set(MATERIALS.map((entry) => entry.category)), new Set(['Порошки', 'Рідини', 'Гази й енергія', 'Тверді тіла']));
 });
 
 test('temperature mapping preserves endpoints and round-trips within one byte', () => {

@@ -41,6 +41,38 @@ const int THERMITE = 20;
 const int MERCURY = 21;
 const int NEON = 22;
 const int SNOW = 23;
+const int COAL = 32;
+const int SULFUR = 33;
+const int SUGAR = 34;
+const int FLOUR = 35;
+const int ASH = 36;
+const int CLAY = 37;
+const int CEMENT = 38;
+const int FERTILIZER = 39;
+const int ETHANOL = 40;
+const int LIQ_NITROGEN = 41;
+const int HONEY = 42;
+const int GLUE = 43;
+const int LIQ_OXYGEN = 44;
+const int CAUSTIC = 45;
+const int GASOLINE = 46;
+const int SODA = 47;
+const int CONCRETE = 48;
+const int CERAMIC = 49;
+const int BRICK = 50;
+const int COPPER = 51;
+const int GOLD = 52;
+const int RUBBER = 53;
+const int PLASTIC = 54;
+const int AEROGEL = 55;
+const int METHANE = 56;
+const int OXYGEN = 57;
+const int NITROGEN = 58;
+const int HELIUM = 59;
+const int CHLORINE = 60;
+const int AMMONIA = 61;
+const int CO2 = 62;
+const int OZONE = 63;
 const int CUSTOM_BASE = 24;
 const int CUSTOM_COUNT = 8;
 
@@ -93,6 +125,22 @@ float materialDensity(int id) {
   if (id == THERMITE) return 8.0;
   if (id == SNOW) return 1.2;
   if (id == MERCURY) return 13.0;
+  if (id == COAL) return 5.5;
+  if (id == SULFUR) return 3.2;
+  if (id == SUGAR) return 3.5;
+  if (id == FLOUR) return 1.4;
+  if (id == ASH) return 1.1;
+  if (id == CLAY) return 4.5;
+  if (id == CEMENT) return 4.8;
+  if (id == FERTILIZER) return 2.6;
+  if (id == ETHANOL) return 1.8;
+  if (id == LIQ_NITROGEN) return 2.4;
+  if (id == HONEY) return 4.2;
+  if (id == GLUE) return 3.8;
+  if (id == LIQ_OXYGEN) return 2.8;
+  if (id == CAUSTIC) return 3.4;
+  if (id == GASOLINE) return 1.6;
+  if (id == SODA) return 3.1;
   if (id == WATER) return 3.0;
   if (id == LAVA) return 7.0;
   if (id == OIL) return 2.0;
@@ -107,16 +155,19 @@ bool isOpen(ivec2 p) {
 
 bool isPowder(int id) {
   return id == SAND || id == SALT || id == POWDER || id == THERMITE || id == SNOW ||
+    (id >= COAL && id <= FERTILIZER) ||
     (isCustom(id) && int(u_customPhysics[customIndex(id)].x + 0.5) == 1);
 }
 
 bool isLiquid(int id) {
   return id == WATER || id == LAVA || id == OIL || id == ACID || id == MERCURY ||
+    (id >= ETHANOL && id <= SODA) ||
     (isCustom(id) && int(u_customPhysics[customIndex(id)].x + 0.5) == 2);
 }
 
 bool isGas(int id) {
   return id == SMOKE || id == STEAM || id == HYDROGEN || id == NEON ||
+    (id >= METHANE && id <= OZONE) ||
     (isCustom(id) && int(u_customPhysics[customIndex(id)].x + 0.5) == 3);
 }
 
@@ -158,6 +209,8 @@ void main() {
     }
     float densityFlow = clamp(1.25 - materialDensity(id) * 0.06, 0.55, 1.15);
     float flow = id == LAVA ? 0.24 : (id == OIL ? 0.9 : 0.78 * densityFlow);
+    if (id == HONEY || id == GLUE) flow = 0.09;
+    if (id == GASOLINE || id == ETHANOL) flow = 0.96;
     if (randomAt(p, 7) < flow * clamp(u_gravity, 0.15, 1.35)) {
       ivec4 a = stateAt(sideA);
       ivec4 b = stateAt(sideB);
@@ -167,7 +220,7 @@ void main() {
       if (isOpen(sideB)) { outColor = encode(plan(p, sideB, 25)); return; }
     }
   } else if (isGas(id)) {
-    bool heavy = isCustom(id) && customDensity(id) > 3.0;
+    bool heavy = id == CHLORINE || id == CO2 || (isCustom(id) && customDensity(id) > 3.0);
     ivec2 vertical = heavy ? down : up;
     ivec2 gasDiagA = p + ivec2(leftFirst ? -1 : 1, heavy ? -1 : 1);
     ivec2 gasDiagB = p + ivec2(leftFirst ? 1 : -1, heavy ? -1 : 1);
@@ -179,6 +232,8 @@ void main() {
       if (isOpen(windSide)) { outColor = encode(plan(p, windSide, 37)); return; }
     }
     float lift = id == STEAM ? 0.96 : (id == HYDROGEN ? 0.94 : 0.78);
+    if (id == HELIUM) lift = 0.995;
+    if (id == METHANE || id == AMMONIA) lift = 0.9;
     if (isOpen(vertical) && randomAt(p, 8) < lift) {
       ivec4 target = stateAt(vertical);
       if (target.w <= self.w + 20 || randomAt(p, 9) < 0.45) {
@@ -283,14 +338,18 @@ bool isCustom(int id) { return id >= CUSTOM_BASE && id < CUSTOM_BASE + CUSTOM_CO
 int customIndex(int id) { return id - CUSTOM_BASE; }
 bool isGas(int id) {
   return id == SMOKE || id == STEAM || id == FIRE || id == HYDROGEN || id == NEON ||
+    (id >= METHANE && id <= OZONE) ||
     (isCustom(id) && int(u_customPhysics[customIndex(id)].x + 0.5) == 3);
 }
 bool isLiquid(int id) {
   return id == WATER || id == LAVA || id == OIL || id == ACID || id == MERCURY ||
+    (id >= ETHANOL && id <= SODA) ||
     (isCustom(id) && int(u_customPhysics[customIndex(id)].x + 0.5) == 2);
 }
 float conductivity(int id) {
   if (id == METAL || id == MERCURY) return 1.0;
+  if (id == COPPER) return 0.95;
+  if (id == GOLD) return 0.8;
   if (id == NEON) return 0.8;
   if (id == WATER) return 0.48;
   if (id == ICE) return 0.42;
@@ -298,13 +357,16 @@ float conductivity(int id) {
   if (id == STONE || id == GLASS || id == SAND || id == SALT) return 0.18;
   if (id == WOOD || id == PLANT || id == POWDER) return 0.08;
   if (id == WALL) return 0.03;
+  if (id == AEROGEL) return 0.005;
+  if (id == RUBBER || id == PLASTIC) return 0.015;
+  if (id == CONCRETE || id == CERAMIC || id == BRICK) return 0.07;
   if (isCustom(id)) return u_customPhysics[customIndex(id)].w;
   return 0.12;
 }
 bool conducts(int id) {
   // Finite TTL and electric charge share B for custom materials. Infinite
   // customs may conduct; finite ones keep an uncorrupted lifetime counter.
-  return id == METAL || id == WATER || id == MERCURY || id == NEON ||
+  return id == METAL || id == WATER || id == MERCURY || id == NEON || id == COPPER || id == GOLD ||
     (isCustom(id) && conductivity(id) > 0.12 && u_customThermal[customIndex(id)].z <= 0.0);
 }
 bool nearId(ivec2 p, int wanted) {
@@ -315,7 +377,9 @@ bool nearId(ivec2 p, int wanted) {
 }
 bool corrodible(int id) {
   return id == SAND || id == STONE || id == WOOD || id == METAL || id == PLANT ||
-    id == SALT || id == POWDER || id == GLASS || id == ICE || id == THERMITE || id == MERCURY || id == SNOW;
+    id == SALT || id == POWDER || id == GLASS || id == ICE || id == THERMITE || id == MERCURY || id == SNOW ||
+    id == COAL || id == SULFUR || id == SUGAR || id == FLOUR || id == CLAY || id == CEMENT || id == FERTILIZER ||
+    id == CONCRETE || id == BRICK || id == COPPER || id == RUBBER || id == PLASTIC;
 }
 
 void main() {
@@ -358,7 +422,9 @@ void main() {
 
   if (u_reactions) {
     if (id == WATER) {
-      if (lavaNear || tempC(int(t)) >= 100.0) {
+      if (nearId(p, LIQ_NITROGEN)) {
+        nextId = ICE; aux = 0; t = min(t, float(packTemp(-15.0)));
+      } else if (lavaNear || tempC(int(t)) >= 100.0) {
         nextId = STEAM; aux = 245; t = float(packTemp(lavaNear ? 180.0 : 112.0));
       } else if (tempC(int(t)) <= 0.0) {
         nextId = ICE; aux = 0;
@@ -396,11 +462,70 @@ void main() {
       self.w = 255;
     } else if ((id == HYDROGEN || id == NEON) && p.y >= u_size.y - 2) {
       nextId = EMPTY; aux = 0;
+    } else if ((id == LIQ_NITROGEN || id == LIQ_OXYGEN) && tempC(int(t)) > -90.0) {
+      nextId = id == LIQ_NITROGEN ? NITROGEN : OXYGEN; aux = 0;
+    } else if (id == SUGAR && waterNear) {
+      if (r < 0.045) { nextId = EMPTY; aux = 0; }
+    } else if (id == SUGAR && tempC(int(t)) > 160.0) {
+      nextId = HONEY; aux = 0;
+    } else if (id == CLAY && tempC(int(t)) > 700.0) {
+      nextId = CERAMIC; aux = 0;
+    } else if (id == CEMENT && waterNear && r < 0.012) {
+      nextId = CONCRETE; aux = 0;
+    } else if (id == FERTILIZER && waterNear && nearId(p, PLANT) && r < 0.02) {
+      nextId = EMPTY; aux = 0;
+    } else if (id == GLUE) {
+      if (aux > 0 && tempC(int(t)) < 120.0) aux -= 1;
+      if (aux <= 0 || tempC(int(t)) >= 120.0) { nextId = PLASTIC; aux = 0; }
+    } else if ((id == RUBBER || id == PLASTIC) && tempC(int(t)) > 165.0 && tempC(int(t)) < 265.0) {
+      nextId = OIL; aux = 0;
+    } else if (id == GOLD && tempC(int(t)) > 1000.0) {
+      nextId = LAVA; aux = 0;
+    } else if (id == AEROGEL && self.w > 210 && r < 0.03) {
+      nextId = EMPTY; aux = 0;
+    } else if ((id == CAUSTIC || id == SODA) && nearId(p, ACID)) {
+      nextId = r < 0.5 ? WATER : SALT; aux = 0; t = max(t, float(packTemp(70.0)));
+    } else if (id == AMMONIA && nearId(p, ACID)) {
+      nextId = SALT; aux = 0; t = max(t, float(packTemp(65.0)));
+    } else if (id == CHLORINE && waterNear) {
+      nextId = ACID; aux = 160;
+    } else if (id == OXYGEN && sparkNear && r < 0.12) {
+      nextId = OZONE; aux = 0;
+    } else if (id == OZONE && (sparkNear || r < 0.006 || fireNear)) {
+      nextId = fireNear ? FIRE : OXYGEN;
+      aux = nextId == FIRE ? 45 : 0;
+      if (fireNear) self.w = 220;
+    } else if (id == METHANE && (fireNear || sparkNear || chargedNeighbor || tempC(int(t)) > 530.0)) {
+      nextId = r < 0.45 ? CO2 : FIRE;
+      aux = nextId == FIRE ? 55 : 0;
+      t = float(packTemp(760.0)); self.w = 245;
+    } else if ((id == COAL || id == SULFUR || id == FLOUR || id == FERTILIZER ||
+                id == ETHANOL || id == GASOLINE || id == HONEY || id == RUBBER || id == PLASTIC) &&
+               (fireNear || sparkNear || chargedNeighbor || tempC(int(t)) >
+                (id == COAL ? 350.0 : (id == SULFUR ? 250.0 : (id == FLOUR ? 210.0 :
+                ((id == ETHANOL || id == GASOLINE) ? 70.0 : 300.0)))))) {
+      nextId = FIRE;
+      aux = id == COAL ? 230 : 90;
+      t = float(packTemp(720.0));
+      if (id == FLOUR || id == GASOLINE) self.w = 245;
+    } else if (id >= METHANE && id <= OZONE && id != CHLORINE && id != CO2 && p.y >= u_size.y - 2) {
+      nextId = EMPTY; aux = 0;
     } else if (id == FIRE) {
       t = max(t, float(packTemp(720.0)));
-      if (waterNear) { nextId = STEAM; aux = 150; t = float(packTemp(160.0)); }
-      else if (aux <= 1) { nextId = r < 0.7 ? SMOKE : EMPTY; aux = nextId == SMOKE ? 150 : 0; }
-      else aux -= 1;
+      if (waterNear || nearId(p, CO2)) {
+        nextId = waterNear ? STEAM : SMOKE;
+        aux = waterNear ? 150 : 70;
+        t = float(packTemp(waterNear ? 160.0 : 110.0));
+      } else {
+        if (nearId(p, OXYGEN) || nearId(p, LIQ_OXYGEN) || nearId(p, OZONE)) {
+          aux = min(255, aux + 3);
+          self.w = min(255, self.w + 2);
+        }
+        if (aux <= 1) {
+          nextId = r < 0.12 ? ASH : (r < 0.72 ? SMOKE : EMPTY);
+          aux = nextId == SMOKE ? 150 : 0;
+        } else aux -= 1;
+      }
     } else if (id == SMOKE) {
       aux -= 1;
       if (aux <= 0 || p.y >= u_size.y - 2) { nextId = EMPTY; aux = 0; }
@@ -413,13 +538,19 @@ void main() {
       aux = nextId == FIRE ? 18 : 0;
       t = float(packTemp(360.0));
     } else if (id == ACID) {
-      bool touches = false;
-      for (int y = -1; y <= 1; ++y) for (int x = -1; x <= 1; ++x) {
-        if (corrodible(stateAt(p + ivec2(x, y)).x)) touches = true;
+      if (nearId(p, CAUSTIC) || nearId(p, SODA) || nearId(p, AMMONIA)) {
+        nextId = SALT; aux = 0; t = max(t, float(packTemp(85.0)));
+      } else {
+        bool touches = false;
+        for (int y = -1; y <= 1; ++y) for (int x = -1; x <= 1; ++x) {
+          if (corrodible(stateAt(p + ivec2(x, y)).x)) touches = true;
+        }
+        if (touches && r < 0.22) aux = max(0, aux - 3);
+        if (aux <= 1) { nextId = WATER; aux = 0; }
       }
-      if (touches && r < 0.22) aux = max(0, aux - 3);
-      if (aux <= 1) { nextId = WATER; aux = 0; }
-    } else if (corrodible(id) && nearId(p, ACID) && r < 0.014) {
+    } else if ((id == WOOD || id == PLANT || id == RUBBER || id == PLASTIC) && nearId(p, CAUSTIC) && r < 0.009) {
+      nextId = EMPTY; aux = 0;
+    } else if (corrodible(id) && (nearId(p, ACID) || nearId(p, CHLORINE)) && r < 0.014) {
       nextId = r < 0.002 ? SMOKE : EMPTY;
       aux = nextId == SMOKE ? 45 : 0;
       t = max(t, float(packTemp(75.0)));
@@ -445,7 +576,8 @@ void main() {
         if (n.x == FIRE && n.w > 205) { nextId = FIRE; aux = 12 + int(r * 30.0); t = float(packTemp(700.0)); self.w = 225; }
       }
     }
-    if (id == EMPTY && waterNear && nearId(p, PLANT) && r < 0.0015) {
+    float growthChance = nearId(p, FERTILIZER) ? 0.025 : 0.0015;
+    if (id == EMPTY && waterNear && nearId(p, PLANT) && r < growthChance) {
       nextId = PLANT; aux = 0; t = ambient;
     }
   }
@@ -554,7 +686,7 @@ void main() {
 
   bool customConductor = u_brushId == SPARK && self.x >= CUSTOM_BASE && self.x < CUSTOM_BASE + CUSTOM_COUNT &&
     u_customPhysics[self.x - CUSTOM_BASE].w > 0.12 && u_customThermal[self.x - CUSTOM_BASE].z <= 0.0;
-  if (u_brushId == SPARK && (self.x == METAL || self.x == WATER || self.x == MERCURY || self.x == NEON || customConductor)) {
+  if (u_brushId == SPARK && (self.x == METAL || self.x == WATER || self.x == MERCURY || self.x == NEON || self.x == COPPER || self.x == GOLD || customConductor)) {
     self.z = 255;
     self.y = max(self.y, packTemp(80.0));
     outColor = encode(self);
@@ -580,7 +712,7 @@ ivec4 stateAt(ivec2 p) {
 }
 
 bool isGas(int id) {
-  if (id == SMOKE || id == STEAM || id == FIRE || id == HYDROGEN || id == NEON) return true;
+  if (id == SMOKE || id == STEAM || id == FIRE || id == HYDROGEN || id == NEON || (id >= METHANE && id <= OZONE)) return true;
   return id >= CUSTOM_BASE && id < CUSTOM_BASE + CUSTOM_COUNT &&
     int(u_customPhysics[id - CUSTOM_BASE].x + 0.5) == 3;
 }
@@ -609,6 +741,38 @@ vec3 materialColor(int id) {
   if (id == MERCURY) return vec3(0.680, 0.740, 0.810);
   if (id == NEON) return vec3(0.580, 0.170, 0.280);
   if (id == SNOW) return vec3(0.820, 0.900, 0.940);
+  if (id == COAL) return vec3(0.180, 0.175, 0.200);
+  if (id == SULFUR) return vec3(0.900, 0.780, 0.200);
+  if (id == SUGAR) return vec3(0.940, 0.900, 0.840);
+  if (id == FLOUR) return vec3(0.850, 0.810, 0.700);
+  if (id == ASH) return vec3(0.480, 0.460, 0.500);
+  if (id == CLAY) return vec3(0.630, 0.400, 0.290);
+  if (id == CEMENT) return vec3(0.620, 0.620, 0.590);
+  if (id == FERTILIZER) return vec3(0.570, 0.730, 0.340);
+  if (id == ETHANOL) return vec3(0.600, 0.780, 0.880);
+  if (id == LIQ_NITROGEN) return vec3(0.400, 0.700, 1.000);
+  if (id == HONEY) return vec3(0.800, 0.510, 0.080);
+  if (id == GLUE) return vec3(0.800, 0.740, 0.530);
+  if (id == LIQ_OXYGEN) return vec3(0.350, 0.740, 0.900);
+  if (id == CAUSTIC) return vec3(0.900, 0.400, 0.720);
+  if (id == GASOLINE) return vec3(0.860, 0.740, 0.370);
+  if (id == SODA) return vec3(0.350, 0.780, 0.700);
+  if (id == CONCRETE) return vec3(0.480, 0.500, 0.520);
+  if (id == CERAMIC) return vec3(0.740, 0.480, 0.370);
+  if (id == BRICK) return vec3(0.620, 0.260, 0.200);
+  if (id == COPPER) return vec3(0.850, 0.450, 0.240);
+  if (id == GOLD) return vec3(0.920, 0.740, 0.220);
+  if (id == RUBBER) return vec3(0.230, 0.220, 0.260);
+  if (id == PLASTIC) return vec3(0.300, 0.610, 0.800);
+  if (id == AEROGEL) return vec3(0.650, 0.880, 0.900);
+  if (id == METHANE) return vec3(0.670, 0.520, 0.850);
+  if (id == OXYGEN) return vec3(0.350, 0.720, 0.900);
+  if (id == NITROGEN) return vec3(0.450, 0.540, 0.740);
+  if (id == HELIUM) return vec3(0.900, 0.620, 0.850);
+  if (id == CHLORINE) return vec3(0.570, 0.740, 0.180);
+  if (id == AMMONIA) return vec3(0.680, 0.850, 0.520);
+  if (id == CO2) return vec3(0.420, 0.490, 0.540);
+  if (id == OZONE) return vec3(0.250, 0.640, 1.000);
   if (id >= CUSTOM_BASE && id < CUSTOM_BASE + CUSTOM_COUNT) return u_customColors[id - CUSTOM_BASE];
   return vec3(0.038, 0.055, 0.078);
 }
@@ -648,7 +812,7 @@ void main() {
     color = base * 0.20;
     bool customCharge = id >= CUSTOM_BASE && id < CUSTOM_BASE + CUSTOM_COUNT &&
       u_customPhysics[id - CUSTOM_BASE].w > 0.12 && u_customThermal[id - CUSTOM_BASE].z <= 0.0;
-    if (self.z > 0 && (id == METAL || id == WATER || id == SPARK || id == MERCURY || id == NEON || customCharge)) {
+    if (self.z > 0 && (id == METAL || id == WATER || id == SPARK || id == MERCURY || id == NEON || id == COPPER || id == GOLD || customCharge)) {
       float charge = float(self.z) / 255.0;
       color = mix(vec3(0.05, 0.25, 0.42), vec3(1.0, 0.96, 0.32), charge);
     }
@@ -663,7 +827,7 @@ void main() {
     if (id == NEON && self.z > 8) {
       float glow = 0.45 + float(self.z) / 255.0;
       color = mix(vec3(1.0, 0.12, 0.38), vec3(1.0, 0.65, 0.82), glow * 0.45) * (1.0 + glow * 0.55);
-    } else if (id == SPARK || ((id == METAL || id == WATER || id == MERCURY) && self.z > 40)) {
+    } else if (id == SPARK || ((id == METAL || id == WATER || id == MERCURY || id == COPPER || id == GOLD) && self.z > 40)) {
       color = mix(color, vec3(1.0, 0.96, 0.35), 0.50 + 0.45 * sin(u_time * 18.0 + noise * 5.0));
     }
     if (id == MERCURY) color += vec3(0.08) * max(0.0, sin(v_uv.x * 90.0 + u_time));

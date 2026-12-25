@@ -365,6 +365,10 @@ body {
 .panel h2 { letter-spacing: -.35px; }
 .eyebrow { color: #8291a2; letter-spacing: 1.55px; }
 .search-box { background: #0a1119b8; border-color: #283544; }
+.category-filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 0 13px 11px; }
+.category-filters button { min-width: 0; padding: 5px 3px; border: 1px solid #293746; border-radius: 5px; background: #111a24; color: #748598; font-size: 8px; }
+.category-filters button:hover { color: #c4d1dc; border-color: #405164; }
+.category-filters button.active { color: #b6f2dc; background: #203b33; border-color: #3c6656; }
 .material-scroll { padding-right: 7px; }
 .material-group-title { color: #7c8a99; font-size: 9px; }
 .material-button { border-color: #ffffff00; transition: background .16s, border-color .16s, transform .16s; }

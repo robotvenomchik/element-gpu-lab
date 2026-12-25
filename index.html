@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#0b1017">
   <meta name="description" content="ELEMENT — GPU-пісочниця термодинаміки, хімії та електрики на WebGL2. Власні матеріали, файли сцен і WebM-запис.">
   <meta property="og:title" content="ELEMENT — GPU Material Lab">
-  <meta property="og:description" content="23 матеріали, термодинаміка, хімія, електрика, вітер і власні GPU-матеріали у браузері.">
+  <meta property="og:description" content="55 базових матеріалів, термодинаміка, хімія, електрика, вітер і власні GPU-матеріали у браузері.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://robotvenomchik.github.io/element-gpu-lab/">
-  <meta property="og:image" content="https://robotvenomchik.github.io/element-gpu-lab/preview.png">
-  <link rel="canonical" href="https://robotvenomchik.github.io/element-gpu-lab/">
+  <meta property="og:url" content="https://lypenkokyrylo.xyz/element-gpu-lab/">
+  <meta property="og:image" content="https://lypenkokyrylo.xyz/element-gpu-lab/preview.png">
+  <link rel="canonical" href="https://lypenkokyrylo.xyz/element-gpu-lab/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d1718'/><path d='M25 20h50v15H40v15h30v15H40v15h35' fill='none' stroke='%2382edca' stroke-width='9'/></svg>">
   <title>ELEMENT — GPU лабораторія матеріалів</title>
   <link rel="stylesheet" href="./styles.css">
@@ -74,13 +74,21 @@
       <aside class="panel materials-panel">
         <div class="panel-heading">
           <div><span class="eyebrow">БІБЛІОТЕКА</span><h2>Матеріали</h2></div>
-          <span class="count-badge" id="material-count">18</span>
+          <span class="count-badge" id="material-count">55</span>
         </div>
         <label class="search-box">
           <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
           <input id="material-search" type="search" placeholder="Знайти матеріал…" autocomplete="off" aria-label="Пошук матеріалів">
           <kbd>/</kbd>
         </label>
+        <div class="category-filters" id="category-filters" role="group" aria-label="Категорії матеріалів">
+          <button class="active" data-category="all" aria-pressed="true">Усі</button>
+          <button data-category="Порошки" aria-pressed="false">Порошки</button>
+          <button data-category="Рідини" aria-pressed="false">Рідини</button>
+          <button data-category="Гази й енергія" aria-pressed="false">Гази</button>
+          <button data-category="Тверді тіла" aria-pressed="false">Тверді</button>
+          <button data-category="Мої матеріали" aria-pressed="false">Мої</button>
+        </div>
         <div class="material-scroll" id="material-list"></div>
         <div class="selected-material" id="selected-material-card">
           <span class="selected-swatch" id="selected-swatch">Пі</span>
@@ -220,7 +228,7 @@
     <footer class="app-footer">
       <span><i class="status-light"></i><span id="footer-status">Усі обчислення виконуються на GPU</span></span>
       <div><span><kbd>ЛКМ</kbd> малювати</span><span><kbd>ПКМ</kbd> стерти</span><span><kbd>Пробіл</kbd> пауза</span><span><kbd>[ ]</kbd> розмір</span><span><kbd>Alt</kbd> пипетка</span></div>
-      <span class="version">ELEMENT / v2.0</span>
+      <span class="version">ELEMENT / v2.1</span>
     </footer>
   </div>
 

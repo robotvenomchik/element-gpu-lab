@@ -260,6 +260,55 @@ try {
   assert.ok(newReactions.products > 0 && newReactions.hydrogen === 0 && newReactions.lava > 0 && newReactions.neonId === 22 && newReactions.charge > 100, JSON.stringify(newReactions));
   passed('Hydrogen ignites, thermite produces lava and neon retains an electric glow charge');
 
+  assert.equal(await cdp.evaluate("import('./js/materials.js').then(m=>m.MATERIALS.length)"), 55);
+  await cdp.evaluate(`(() => {const b=[...document.querySelectorAll('[data-category]')].find(x=>x.dataset.category==='Гази й енергія');b.click();})()`);
+  assert.equal(await cdp.evaluate('document.querySelectorAll("#material-list .material-button").length'), 14);
+  await cdp.evaluate(`document.querySelector('[data-category="all"]').click()`);
+  passed('All 55 extended material IDs load and category filters isolate 14 gases/energy entries');
+
+  const construction = await cdp.evaluate(`(() => {
+    const e=__ELEMENT__.engine;const count=(id)=>{const p=e.readState();let n=0;for(let i=0;i<p.length;i+=4)if(p[i]===id)n++;return n;};
+    e.clear();e.reactions=true;
+    e.paintRect({x:80,y:80},{x:90,y:90},{id:38,temp:20,aux:0,filled:true});
+    e.paintRect({x:91,y:80},{x:98,y:90},{id:2,temp:20,aux:0,filled:true});
+    for(let i=0;i<24;i++)e.step();const concrete=count(48);
+    e.clear();e.paintLine({x:100,y:100},{x:100,y:100},{id:37,temp:800,aux:0,radius:0});e.step();const ceramic=count(49);
+    e.clear();e.paintLine({x:100,y:100},{x:100,y:100},{id:43,temp:20,aux:1,radius:0});e.step();const plastic=count(54);
+    e.clear();e.paintLine({x:100,y:100},{x:100,y:100},{id:41,temp:-100,aux:0,radius:0});
+    e.paintLine({x:101,y:100},{x:101,y:100},{id:2,temp:20,aux:0,radius:0});e.step();const ice=count(12);
+    return {concrete,ceramic,plastic,ice};
+  })()`);
+  assert.ok(Object.values(construction).every((value)=>value>0),JSON.stringify(construction));
+  passed('Cement cures, clay fires to ceramic, glue solidifies and liquid nitrogen freezes water');
+
+  const atmosphere = await cdp.evaluate(`(() => {
+    const e=__ELEMENT__.engine;const count=(id)=>{const p=e.readState();let n=0;for(let i=0;i<p.length;i+=4)if(p[i]===id)n++;return n;};
+    e.clear();e.reactions=true;e.paintLine({x:100,y:100},{x:100,y:100},{id:56,temp:20,aux:0,radius:0});
+    e.paintLine({x:100,y:101},{x:100,y:101},{id:6,temp:780,aux:100,radius:0});e.step();
+    const methaneProducts=count(6)+count(62),methaneLeft=count(56);
+    e.clear();e.paintLine({x:100,y:100},{x:100,y:100},{id:6,temp:780,aux:100,radius:0});
+    e.paintLine({x:100,y:101},{x:100,y:101},{id:62,temp:20,aux:0,radius:0});e.step();const extinguished=count(7);
+    e.clear();e.paintRect({x:80,y:80},{x:100,y:100},{id:63,temp:20,aux:0,filled:true});
+    for(let i=0;i<10;i++)e.step();const oxygen=count(57);
+    return {methaneProducts,methaneLeft,extinguished,oxygen};
+  })()`);
+  assert.ok(atmosphere.methaneProducts>0&&atmosphere.methaneLeft===0&&atmosphere.extinguished>0&&atmosphere.oxygen>0,JSON.stringify(atmosphere));
+  passed('Methane combusts, CO2 extinguishes fire and ozone decomposes into oxygen');
+
+  const chemistry = await cdp.evaluate(`(() => {
+    const e=__ELEMENT__.engine;const count=(id)=>{const p=e.readState();let n=0;for(let i=0;i<p.length;i+=4)if(p[i]===id)n++;return n;};
+    e.clear();e.reactions=true;
+    e.paintLine({x:100,y:100},{x:100,y:100},{id:14,temp:20,aux:245,radius:0});
+    e.paintLine({x:101,y:100},{x:101,y:100},{id:45,temp:20,aux:0,radius:0});e.step();
+    const neutral=count(2)+count(16);
+    e.clear();e.paintLine({x:120,y:100},{x:120,y:100},{id:51,temp:20,aux:0,radius:0});
+    e.paintLine({x:120,y:100},{x:120,y:100},{id:10,temp:420,aux:255,radius:0});e.step();
+    const p=e.readState();let copperCharge=0;for(let i=0;i<p.length;i+=4)if(p[i]===51)copperCharge=Math.max(copperCharge,p[i+2]);
+    return {neutral,copperCharge};
+  })()`);
+  assert.ok(chemistry.neutral>0&&chemistry.copperCharge>100,JSON.stringify(chemistry));
+  passed('Acid neutralization produces water/salt and copper carries an electric charge');
+
   const wind = await cdp.evaluate(`(() => {
     const e=__ELEMENT__.engine;e.clear();e.reactions=false;e.wind=1;
     e.paintRect({x:90,y:80},{x:100,y:90},{id:22,temp:20,aux:0,filled:true});
@@ -293,7 +342,7 @@ try {
   assert.deepEqual(cdp.errors, [], 'No browser runtime exceptions');
   passed('No uncaught JavaScript exceptions during integration scenarios');
 
-  await cdp.evaluate('__ELEMENT__.loadScene("playground"); __ELEMENT__.pause();');
+  await cdp.evaluate('__ELEMENT__.loadScene("alchemy"); __ELEMENT__.pause();');
   await sleep(500);
   const screenshot = await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   await writeFile(path.join(artifacts, 'lab-desktop.png'), Buffer.from(screenshot.data, 'base64'));

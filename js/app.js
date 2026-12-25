@@ -40,6 +40,7 @@ const state = {
   interacted: false,
   focus: false,
   recording: false,
+  materialCategory: 'all',
 };
 
 let toastTimer;
@@ -187,6 +188,7 @@ function renderPalette(filter = '') {
   const list = $('#material-list');
   list.replaceChildren();
   const entries = allMaterials(customs).filter((entry) => {
+    if (state.materialCategory !== 'all' && entry.category !== state.materialCategory) return false;
     const haystack = `${entry.name} ${entry.symbol} ${KIND_LABELS[entry.kind] || ''} ${entry.category}`.toLocaleLowerCase('uk');
     return !query || haystack.includes(query);
   });
@@ -223,7 +225,9 @@ function renderPalette(filter = '') {
     empty.textContent = 'Нічого не знайдено. Спробуйте іншу назву або створіть власний матеріал.';
     list.append(empty);
   }
-  $('#material-count').textContent = MATERIALS.length + customs.filter((entry) => entry.enabled).length;
+  const total = MATERIALS.length + customs.filter((entry) => entry.enabled).length;
+  $('#material-count').textContent = entries.length === total ? total : `${entries.length}/${total}`;
+  $('#material-count').title = `${total} доступних матеріалів, ${entries.length} у поточному фільтрі`;
 }
 
 function updateSelectedCard() {
@@ -262,6 +266,17 @@ $('#material-list').addEventListener('dblclick', (event) => {
   if (button) openEditor(Number(button.dataset.id) - CUSTOM_BASE);
 });
 $('#material-search').addEventListener('input', (event) => renderPalette(event.target.value));
+$('#category-filters').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-category]');
+  if (!button) return;
+  state.materialCategory = button.dataset.category;
+  $$('#category-filters [data-category]').forEach((entry) => {
+    const active = entry === button;
+    entry.classList.toggle('active', active);
+    entry.setAttribute('aria-pressed', String(active));
+  });
+  renderPalette($('#material-search').value);
+});
 
 function setTool(tool) {
   state.tool = tool;
@@ -396,7 +411,7 @@ function updateProbe(point) {
   $('#probe-id').textContent = `ID ${String(probe.id).padStart(2, '0')}`;
   $('#probe-temp').innerHTML = `${probe.temperature.toFixed(1)} <small>°C</small>`;
   $('#probe-pressure').innerHTML = `${numberFormat.format(probe.pressure)} <small>гПа</small>`;
-  const conductor = probe.id === MAT.METAL || probe.id === MAT.WATER || probe.id === MAT.SPARK || probe.id === MAT.MERCURY || probe.id === MAT.NEON ||
+  const conductor = probe.id === MAT.METAL || probe.id === MAT.WATER || probe.id === MAT.SPARK || probe.id === MAT.MERCURY || probe.id === MAT.NEON || probe.id === MAT.COPPER || probe.id === MAT.GOLD ||
     ((entry?.conductivity || 0) > 0.12 && (!entry?.custom || entry.life === 0));
   $('#probe-aux-label').textContent = conductor ? 'ЕЛЕКТРИЧНИЙ ЗАРЯД' : (probe.id === MAT.ACID ? 'КОНЦЕНТРАЦІЯ' : 'РЕСУРС / ЧАС ЖИТТЯ');
   $('#probe-aux').innerHTML = `${probe.aux} <small>/ 255</small>`;
